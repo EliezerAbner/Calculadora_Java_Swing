@@ -1,51 +1,84 @@
 import java.awt.*;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
+import javax.swing.*;
 
 public class App {
     public static void main(String[] args)
     {
         JFrame janela = new JFrame("Calculadora");
-        janela.setLayout(new GridLayout(5, 4, 5, 5));
 
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 1;
-        gbc.gridy = 0;
-        gbc.weightx = 1.0;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        JLabel lblTexto = new JLabel("teste");
-        janela.add(lblTexto, gbc);
+        //Painel do display
+        final JPanel display = new JPanel();
+        JLabel lblTexto = new JLabel(" ");
+        lblTexto.setFont(new Font("Times New Roman", Font.PLAIN, 30));
+        display.setBorder(BorderFactory.createLineBorder(Color.black));
+        display.add(lblTexto);
 
-        JButton[] botoes =
+        //Painel do teclado operador
+        final JPanel tecladoOperador = new JPanel();
+        tecladoOperador.setLayout(new GridLayout(5,1,5,5));
+        JButton[] operadores =
         {
-            new JButton("7"),
-            new JButton("8"),
-            new JButton("9"),
-            new JButton("X"),
-            new JButton("4"),
-            new JButton("5"),
-            new JButton("6"),
-            new JButton("-"),
-            new JButton("1"),
-            new JButton("2"),
-            new JButton("3"),
             new JButton("+"),
-            new JButton("0"),
+            new JButton("-"),
+            new JButton("*"),
             new JButton("/"),
             new JButton("="),
         };
 
+        for(JButton button : operadores)
+        {
+            button.addActionListener(e ->
+                    lblTexto.setText(lblTexto.getText().concat(button.getText())));
+
+            tecladoOperador.add(button);
+        };
+
+        //Painel do teclado numérico
+        final JPanel tecladoNumerico = new JPanel();
+        tecladoNumerico.setLayout(new GridLayout(5, 3, 5, 5));
+        JButton[] botoes =
+        {
+            new JButton("CE"),
+            new JButton("C"),
+            new JButton("<-"),
+
+            new JButton("7"),
+            new JButton("8"),
+            new JButton("9"),
+
+            new JButton("4"),
+            new JButton("5"),
+            new JButton("6"),
+
+            new JButton("1"),
+            new JButton("2"),
+            new JButton("3"),
+
+            new JButton("%"),
+            new JButton("0"),
+            new JButton("."),
+        };
+
         for(JButton button : botoes)
         {
-            int gridX = 0;
-            int gridY = 1;
             button.addActionListener(e ->
-                    System.out.println(button.getText()));
+            {
+                if (button.getText().equals("CE"))
+                {
+                    lblTexto.setText(" ");
+                }
+                else
+                {
+                    lblTexto.setText(lblTexto.getText().concat(button.getText()));
+                }
+            });
 
-            janela.add(button, gbc);
+            tecladoNumerico.add(button);
         }
 
+        janela.add(display, BorderLayout.PAGE_START);
+        janela.add(tecladoOperador, BorderLayout.EAST);
+        janela.add(tecladoNumerico);
         janela.setSize(240, 320);
         janela.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         janela.setLocationRelativeTo(null);
@@ -55,4 +88,9 @@ public class App {
         janela.setVisible(true);
 
     }
+
+    //public String calculo(String aCalcular)
+    //{
+
+    //}
 }
