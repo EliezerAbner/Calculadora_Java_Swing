@@ -5,9 +5,9 @@ import javax.swing.*;
 public class App
 {
     static ArrayList<String> displayString = new ArrayList<String>();
-    static String operadorAnterior = "";
+    static String operadorAnterior;
 
-    public static void main(String[] args)
+    static void main(String[] args)
     {
         JFrame janela = new JFrame("Calculadora");
 
@@ -77,7 +77,7 @@ public class App
             });
 
             tecladoOperador.add(button);
-        };
+        }
 
         //Painel do teclado numérico
         final JPanel tecladoNumerico = new JPanel();
@@ -138,62 +138,50 @@ public class App
 
     public static String separaOperadores(ArrayList<String> arrayCalculo)
     {
-        Boolean operacoesAfazer = true;
+        ArrayList<Integer> ordenadorDeOperacoes = new ArrayList<Integer>();
 
-        while (operacoesAfazer)
+        for (int i = 0; i < arrayCalculo.size(); i++)
         {
-            if(arrayCalculo.contains("*"))
+            if (arrayCalculo.get(i).equals("*") || arrayCalculo.get(i).equals("/"))
             {
-                String num1 = arrayCalculo.get(arrayCalculo.indexOf("*") - 1);
-                String num2 = arrayCalculo.get(arrayCalculo.indexOf("*") + 1);
-
-                String resultado = calcular(Float.parseFloat(num1), Float.parseFloat(num2), "*");
-
-                arrayCalculo.remove(num1);
-                arrayCalculo.remove(num2);
-                arrayCalculo.remove("*");
-                arrayCalculo.add(resultado);
+                ordenadorDeOperacoes.add(i);
             }
-            if(arrayCalculo.contains("/"))
+            else if (arrayCalculo.get(i).equals("+") || arrayCalculo.get(i).equals("-"))
             {
-                String num1 = arrayCalculo.get(arrayCalculo.indexOf("/") - 1);
-                String num2 = arrayCalculo.get(arrayCalculo.indexOf("/") + 1);
-
-                String resultado = calcular(Float.parseFloat(num1), Float.parseFloat(num2), "/");
-
-                arrayCalculo.remove(num1);
-                arrayCalculo.remove(num2);
-                arrayCalculo.remove("/");
-                arrayCalculo.add(resultado);
+                ordenadorDeOperacoes.add(i * 1000); //o index dos operadores ganha peso e serão jogados no final do array
             }
-            //a fazer: ele deve buscar o primeiro operador ao invés de selecionar a soma primeiramente
-            if(arrayCalculo.contains("+"))
+        }
+
+        ordenadorDeOperacoes.sort(null);
+
+        //retira o peso do index
+        int teste = 50 * 2 - 5 + 10;
+        for (int i = 0; i < ordenadorDeOperacoes.size(); i++)
+        {
+            if(ordenadorDeOperacoes.get(i) > 100)
             {
-                String num1 = arrayCalculo.get(arrayCalculo.indexOf("+") - 1);
-                String num2 = arrayCalculo.get(arrayCalculo.indexOf("+") + 1);
-
-                String resultado = calcular(Float.parseFloat(num1), Float.parseFloat(num2), "+");
-
-                arrayCalculo.remove(num1);
-                arrayCalculo.remove(num2);
-                arrayCalculo.remove("+");
-                arrayCalculo.add(resultado);
+                ordenadorDeOperacoes.set(i, ordenadorDeOperacoes.get(i) / 1000);
             }
-            if(arrayCalculo.contains("-"))
-            {
-                String num1 = arrayCalculo.get(arrayCalculo.indexOf("-") - 1);
-                String num2 = arrayCalculo.get(arrayCalculo.indexOf("-") + 1);
+        }
 
-                String resultado = calcular(Float.parseFloat(num1), Float.parseFloat(num2), "-");
+        for (int i = 0; i < ordenadorDeOperacoes.size(); i++)
+        {
+            String num1 = arrayCalculo.get(ordenadorDeOperacoes.get(i) - 1);
+            String num2 = arrayCalculo.get(ordenadorDeOperacoes.get(i) + 1);
+            String operador = arrayCalculo.get(ordenadorDeOperacoes.get(i));
+            int indexNum2 = ordenadorDeOperacoes.get(i) + 1;
 
-                arrayCalculo.remove(num1);
-                arrayCalculo.remove(num2);
-                arrayCalculo.remove("-");
-                arrayCalculo.add(resultado);
-            }
-            else
+            String resultado = calcular(Float.parseFloat(num1), Float.parseFloat(num2), operador);
+
+
+            arrayCalculo.set(indexNum2, resultado);
+            arrayCalculo.remove(num1);
+            arrayCalculo.remove(operador);
+
+            //removido o operador e num1, então o arrayCalculo sempre diminuirá dois espaços das operações a frente do operador atual
+            for (int j = ordenadorDeOperacoes.indexOf(ordenadorDeOperacoes.get(i)); j < ordenadorDeOperacoes.size(); j++)
             {
-                operacoesAfazer = false;
+                ordenadorDeOperacoes.set(j, ordenadorDeOperacoes.get(j) - 2);
             }
         }
 
@@ -202,23 +190,13 @@ public class App
 
     public static String calcular(Float num1, Float num2, String operador)
     {
-        float resultado = 0;
-
-        switch (operador)
-        {
-            case "*":
-                resultado = num1 * num2;
-                break;
-            case "/":
-                resultado = num1 / num2;
-                break;
-            case "+":
-                resultado = num1 + num2;
-                break;
-            case "-":
-                resultado = num1 - num2;
-                break;
-        }
+        float resultado = switch (operador) {
+            case "*" -> num1 * num2;
+            case "/" -> num1 / num2;
+            case "+" -> num1 + num2;
+            case "-" -> num1 - num2;
+            default -> 0;
+        };
 
         return Float.toString(resultado);
     }
